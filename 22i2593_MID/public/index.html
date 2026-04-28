@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReliefOps - Disaster Relief Task Coordinator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Statbar -->
+  <header class="statbar">
+    <div class="statbar-inner">
+      <div class="statbar-brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span class="brand-text">ReliefOps</span>
+      </div>
+      <div class="statbar-stats">
+        <div class="stat-item">
+          <span class="stat-number" id="stat-active">0</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat-item stat-critical">
+          <span class="stat-number" id="stat-critical">0</span>
+          <span class="stat-label">Critical</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="stat-volunteers">0</span>
+          <span class="stat-label">Volunteers</span>
+        </div>
+        <div class="stat-item stat-completed">
+          <span class="stat-number" id="stat-completed">0</span>
+          <span class="stat-label">Completed Today</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">Available Volunteers</h2>
+        <button class="btn-add-volunteer" id="btn-add-volunteer" title="Register Volunteer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="volunteer-list" id="volunteer-list">
+        <!-- Volunteers rendered here -->
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="content">
+      <!-- Search & Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" class="search-input" placeholder="Search tasks..." />
+        </div>
+        <div class="priority-tabs" id="priority-tabs">
+          <button class="tab active" data-priority="all">All</button>
+          <button class="tab tab-critical" data-priority="critical">Critical</button>
+          <button class="tab tab-high" data-priority="high">High</button>
+          <button class="tab tab-medium" data-priority="medium">Medium</button>
+        </div>
+      </div>
+
+      <!-- Task Grid -->
+      <div class="task-grid" id="task-grid">
+        <!-- Tasks rendered here -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <p>No tasks found</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- FAB - New Task -->
+  <button class="fab" id="fab-new-task" title="Create New Task">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- Create Task Modal -->
+  <div class="modal-overlay" id="modal-create-task">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Create New Task</h2>
+        <button class="modal-close" data-close="modal-create-task">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="form-create-task" class="modal-body">
+        <div class="form-group">
+          <label for="task-title">Title</label>
+          <input type="text" id="task-title" class="form-input" placeholder="Enter task title (min 5 characters)" />
+          <span class="form-error" id="error-title"></span>
+        </div>
+        <div class="form-group">
+          <label for="task-description">Description</label>
+          <textarea id="task-description" class="form-input form-textarea" placeholder="Describe the task..." rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" class="form-input">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-min-volunteers">Min. Volunteers</label>
+            <input type="number" id="task-min-volunteers" class="form-input" value="1" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Required Skills</label>
+          <div class="skills-grid" id="task-skills-grid">
+            <label class="skill-checkbox"><input type="checkbox" value="first-aid" /> First Aid</label>
+            <label class="skill-checkbox"><input type="checkbox" value="medical" /> Medical</label>
+            <label class="skill-checkbox"><input type="checkbox" value="construction" /> Construction</label>
+            <label class="skill-checkbox"><input type="checkbox" value="logistics" /> Logistics</label>
+            <label class="skill-checkbox"><input type="checkbox" value="driving" /> Driving</label>
+            <label class="skill-checkbox"><input type="checkbox" value="communication" /> Communication</label>
+            <label class="skill-checkbox"><input type="checkbox" value="counseling" /> Counseling</label>
+            <label class="skill-checkbox"><input type="checkbox" value="technology" /> Technology</label>
+            <label class="skill-checkbox"><input type="checkbox" value="cooking" /> Cooking</label>
+            <label class="skill-checkbox"><input type="checkbox" value="food-safety" /> Food Safety</label>
+            <label class="skill-checkbox"><input type="checkbox" value="heavy-equipment" /> Heavy Equipment</label>
+            <label class="skill-checkbox"><input type="checkbox" value="organization" /> Organization</label>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="btn-create-task">Create Task</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Volunteer Modal -->
+  <div class="modal-overlay" id="modal-register-volunteer">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Register Volunteer</h2>
+        <button class="modal-close" data-close="modal-register-volunteer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="form-register-volunteer" class="modal-body">
+        <div class="form-group">
+          <label for="vol-name">Full Name</label>
+          <input type="text" id="vol-name" class="form-input" placeholder="Enter full name" />
+          <span class="form-error" id="error-vol-name"></span>
+        </div>
+        <div class="form-group">
+          <label for="vol-email">Email</label>
+          <input type="email" id="vol-email" class="form-input" placeholder="Enter email address" />
+          <span class="form-error" id="error-vol-email"></span>
+        </div>
+        <div class="form-group">
+          <label>Skills (select at least 4)</label>
+          <div class="skills-grid" id="vol-skills-grid">
+            <label class="skill-checkbox"><input type="checkbox" value="first-aid" /> First Aid</label>
+            <label class="skill-checkbox"><input type="checkbox" value="medical" /> Medical</label>
+            <label class="skill-checkbox"><input type="checkbox" value="construction" /> Construction</label>
+            <label class="skill-checkbox"><input type="checkbox" value="logistics" /> Logistics</label>
+            <label class="skill-checkbox"><input type="checkbox" value="driving" /> Driving</label>
+            <label class="skill-checkbox"><input type="checkbox" value="communication" /> Communication</label>
+            <label class="skill-checkbox"><input type="checkbox" value="counseling" /> Counseling</label>
+            <label class="skill-checkbox"><input type="checkbox" value="technology" /> Technology</label>
+            <label class="skill-checkbox"><input type="checkbox" value="cooking" /> Cooking</label>
+            <label class="skill-checkbox"><input type="checkbox" value="food-safety" /> Food Safety</label>
+            <label class="skill-checkbox"><input type="checkbox" value="heavy-equipment" /> Heavy Equipment</label>
+            <label class="skill-checkbox"><input type="checkbox" value="organization" /> Organization</label>
+          </div>
+          <span class="form-error" id="error-vol-skills"></span>
+        </div>
+        <button type="submit" class="btn-primary">Register Volunteer</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/node_modules/jquery/dist/jquery.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
